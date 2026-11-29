@@ -1,0 +1,23 @@
+{
+  "cli": {
+    "appVersionSource": "local"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "env": { "EXPO_PUBLIC_APP_ENV": "development" }
+    },
+    "research": {
+      "extends": "development",
+      "env": { "EXPO_PUBLIC_APP_ENV": "development", "EXPO_PUBLIC_RESEARCH_BUILD": "1" }
+    },
+    "preview": {
+      "distribution": "internal",
+      "env": { "EXPO_PUBLIC_APP_ENV": "staging" }
+    },
+    "production": {
+      "env": { "EXPO_PUBLIC_APP_ENV": "production" }
+    }
+  }
+}

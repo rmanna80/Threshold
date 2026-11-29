@@ -2,11 +2,19 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 const APP_GROUP = 'group.com.comebacktechnologies.threshold';
 const BUNDLE_ID = 'com.comebacktechnologies.threshold';
+const EAS_PROJECT_ID = '3f5f3472-1306-4e05-87ef-3e6ec2c3eb03';
+
+// Apple Developer Team ID (10 characters, e.g. ABCDE12345). Not a secret — it is embedded in every
+// signed app. Find it at developer.apple.com → Account → Membership details. Replace the
+// placeholder below, or set the APPLE_TEAM_ID environment variable to override it.
+const TEAM_ID_PLACEHOLDER = 'PASTE_TEAM_ID';
+const TEAM_ID = process.env.APPLE_TEAM_ID || TEAM_ID_PLACEHOLDER;
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: 'Threshold',
   slug: 'threshold',
+  owner: 'rjkrilla',
   scheme: 'threshold',
   version: '0.1.0',
   orientation: 'portrait',
@@ -14,8 +22,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   backgroundColor: '#0B0C0E',
   ios: {
     bundleIdentifier: BUNDLE_ID,
-    // Required for code signing of the app and the watch target (Xcode → Signing & Capabilities).
-    appleTeamId: process.env.APPLE_TEAM_ID,
+    // Required for code signing of the app and the watch target.
+    appleTeamId: TEAM_ID === TEAM_ID_PLACEHOLDER ? undefined : TEAM_ID,
     supportsTablet: false,
     deploymentTarget: '17.0',
     infoPlist: {
@@ -28,7 +36,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       NSCameraUsageDescription:
         'Threshold uses the camera only when you choose to scan a beverage label. Photos are processed on your device and not stored.',
       ITSAppUsesNonExemptEncryption: false,
-      UIBackgroundModes: ['remote-notification'],
     },
     entitlements: {
       'com.apple.security.application-groups': [APP_GROUP],
@@ -83,5 +90,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   extra: {
     appGroup: APP_GROUP,
+    eas: { projectId: EAS_PROJECT_ID },
   },
 });
