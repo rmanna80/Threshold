@@ -36,6 +36,7 @@ export default function Privacy() {
   return (
     <OnboardingStep
       step="privacy"
+      icon="lock.fill"
       title="Your privacy"
       subtitle="Alcohol and health information is sensitive. Threshold processes it on your device by default."
       primaryLabel="Finish setup"

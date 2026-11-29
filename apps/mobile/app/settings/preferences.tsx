@@ -35,7 +35,7 @@ export default function Preferences() {
         />
       </Card>
 
-      <SectionHeader title="Standard drink definition" />
+      <SectionHeader title="What counts as one drink" />
       <ChoiceList
         options={REGIONS.map((r) => ({ value: r, label: r, description: `${STANDARD_DRINK_DEFINITIONS[r].gramsEthanol} g per ${STANDARD_DRINK_DEFINITIONS[r].label}` }))}
         selected={prefs.standardDrinkRegion === 'CUSTOM' ? [] : [prefs.standardDrinkRegion]}
@@ -56,7 +56,7 @@ export default function Preferences() {
         onChange={(unitSystem) => void save({ unitSystem })}
       />
 
-      <SectionHeader title="Day boundary" />
+      <SectionHeader title="When a new day starts" />
       <Card>
         <Stepper
           label="New day starts at"

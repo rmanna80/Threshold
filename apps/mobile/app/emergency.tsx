@@ -16,24 +16,25 @@ export default function Emergency() {
     <Screen edges={['top', 'bottom']}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <AppText variant="title1" accessibilityRole="header" color={colors.safety}>
-          Emergency information
+          Emergency info
         </AppText>
         <Button label="Close" variant="ghost" onPress={() => router.back()} />
       </View>
 
-      <Card tone="safety" title={`Call ${number.primary}`} subtitle={`${number.name} — ${number.notes}`}>
+      <Card tone="safety" icon="phone.fill" title={`Call ${number.primary}`} subtitle={`${number.name} — ${number.notes}`}>
         <AppText>If you think someone may have alcohol poisoning, call emergency services now. Don’t wait for all the signs.</AppText>
         <Button
           label={`Call ${number.primary}`}
           variant="danger"
           size="large"
+          icon="phone.fill"
           onPress={() => void Linking.openURL(`tel:${number.primary}`)}
           accessibilityHint="Opens the phone dialer"
           haptic={false}
         />
       </Card>
 
-      <Card title="Signs of alcohol poisoning">
+      <Card title="Signs of alcohol poisoning" icon="exclamationmark.triangle.fill" tone="safety">
         <View style={{ gap: spacing.sm }} accessibilityRole="list">
           {ALCOHOL_POISONING_SIGNS.map((s) => (
             <AppText key={s}>• {s}</AppText>
@@ -41,7 +42,7 @@ export default function Emergency() {
         </View>
       </Card>
 
-      <Card title="What to do">
+      <Card title="What to do" icon="list.number">
         <View style={{ gap: spacing.sm }}>
           {EMERGENCY_ACTIONS.map((a) => (
             <AppText key={a}>• {a}</AppText>
@@ -49,12 +50,12 @@ export default function Emergency() {
         </View>
       </Card>
 
-      <Card tone="info">
+      <Card tone="info" icon="info.circle">
         <AppText variant="callout">{MONITORING_DISCLAIMER}</AppText>
       </Card>
       <AppText variant="footnote" color={colors.textTertiary}>
         Source: U.S. National Institute on Alcohol Abuse and Alcoholism (NIAAA), “Understanding the Dangers of Alcohol Overdose”.
-        This is educational information, not medical advice. Change the emergency number’s country in Profile → Preferences.
+        This is educational information, not medical advice. Change the emergency number’s country in You → Preferences.
       </AppText>
     </Screen>
   );

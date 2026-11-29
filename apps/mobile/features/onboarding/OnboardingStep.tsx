@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { AppText, Button, Screen } from '../../components/ui';
+import { AppText, Button, IconBadge, Screen, type IconName } from '../../components/ui';
 import { colors, radii, spacing } from '../../theme';
 
 export const ONBOARDING_STEPS = ['welcome', 'eligibility', 'goals', 'habits', 'permissions', 'privacy'] as const;
@@ -10,6 +10,7 @@ export function OnboardingStep({
   step,
   title,
   subtitle,
+  icon,
   children,
   primaryLabel = 'Continue',
   onPrimary,
@@ -21,6 +22,7 @@ export function OnboardingStep({
   step: OnboardingStepName;
   title: string;
   subtitle?: string;
+  icon?: IconName;
   children?: ReactNode;
   primaryLabel?: string;
   onPrimary: () => void | Promise<void>;
@@ -52,6 +54,7 @@ export function OnboardingStep({
         ))}
       </View>
       <View style={{ gap: spacing.sm, marginTop: spacing.md }}>
+        {icon ? <IconBadge name={icon} size={56} color={colors.accent} background={colors.brassTint} /> : null}
         <AppText variant="title1" accessibilityRole="header">
           {title}
         </AppText>

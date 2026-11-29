@@ -52,7 +52,7 @@ paired iPhone + Apple Watch:
 
 | Area | Test |
 | --- | --- |
-| Pairing | Install both apps; Profile → Apple Watch shows paired/installed/reachable |
+| Pairing | Install both apps; You → Apple Watch shows paired/installed/reachable |
 | Context | Change goals on the phone; the watch reflects them within seconds while reachable |
 | Offline logging | Airplane mode on the phone; start an evening and log 3 drinks on the watch; reconnect; all 3 appear once on the phone |
 | Conflicts | Edit the same drink on both devices while disconnected; reconnect; the higher revision wins on both |

@@ -1,13 +1,15 @@
 import * as Haptics from 'expo-haptics';
-import { ActivityIndicator, Pressable, StyleSheet, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 import { colors, minTouchTarget, radii, spacing } from '../../theme';
 import { AppText } from './AppText';
+import { Icon, type IconName } from './Icon';
 
 export interface ButtonProps {
   label: string;
   onPress: () => void | Promise<void>;
   variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
   size?: 'regular' | 'large';
+  icon?: IconName;
   disabled?: boolean;
   loading?: boolean;
   haptic?: boolean;
@@ -21,6 +23,7 @@ export function Button({
   onPress,
   variant = 'primary',
   size = 'regular',
+  icon,
   disabled,
   loading,
   haptic = true,
@@ -52,25 +55,41 @@ export function Button({
         style,
       ]}
     >
-      {loading ? <ActivityIndicator color={textColor} /> : <AppText variant="headline" color={textColor}>{label}</AppText>}
+      {loading ? (
+        <ActivityIndicator color={textColor} />
+      ) : (
+        <View style={styles.content}>
+          {icon ? <Icon name={icon} size={size === 'large' ? 20 : 17} color={textColor} weight="semibold" /> : null}
+          <AppText variant="headline" color={textColor} numberOfLines={1}>
+            {label}
+          </AppText>
+        </View>
+      )}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: minTouchTarget,
-    borderRadius: radii.md,
+    minHeight: minTouchTarget + 4,
+    borderRadius: radii.pill,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  large: { minHeight: 60, borderRadius: radii.lg },
-  primary: { backgroundColor: colors.accent },
-  secondary: { backgroundColor: colors.surfaceHighlight, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.borderStrong },
+  content: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  large: { minHeight: 60 },
+  primary: {
+    backgroundColor: colors.accent,
+    shadowColor: colors.accent,
+    shadowOpacity: 0.25,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+  },
+  secondary: { backgroundColor: colors.surfaceHighlight, borderWidth: 1, borderColor: colors.borderStrong },
   ghost: { backgroundColor: 'transparent' },
-  danger: { backgroundColor: colors.safetyTint, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.safety },
-  pressed: { opacity: 0.8 },
+  danger: { backgroundColor: colors.safetyTint, borderWidth: 1, borderColor: colors.safety },
+  pressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
   disabled: { opacity: 0.45 },
 });

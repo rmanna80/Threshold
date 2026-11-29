@@ -1,77 +1,90 @@
 /**
- * Threshold design tokens.
+ * Threshold design tokens — "whiskey lounge".
  *
- * Principles: calm, scientific, dark-first. Amber is the brand accent; green is reserved for
- * *completed moderation goals* (e.g. an alcohol-free day achieved) and is never used as a
- * "safe to keep drinking" indicator during a session. Red is reserved for genuine safety content.
+ * Warm, low-lit and calm: dark oak and leather surfaces, cream text, whiskey-amber highlights and
+ * brass details, with a classic serif for headings. The mood is a quiet bar, never a party: the
+ * product exists to help people pace themselves and drink less.
+ *
+ * Colour rules: amber is the brand accent; green is reserved for *completed moderation goals*
+ * (e.g. an alcohol-free day achieved) and is never used as a "safe to keep drinking" signal during
+ * a session; red is reserved for genuine safety content.
  */
 
 export const palette = {
-  charcoal950: '#0B0C0E',
-  charcoal900: '#121418',
-  charcoal850: '#171A1F',
-  charcoal800: '#1D2127',
-  charcoal700: '#272C34',
-  charcoal600: '#363C46',
-  slate400: '#8A93A3',
-  slate300: '#A9B1BE',
-  offWhite: '#F2EFE9',
-  offWhiteMuted: '#CFCBC3',
-  amber500: '#D9A55B',
-  amber400: '#E4B977',
-  amber700: '#9C7238',
-  amberTint: 'rgba(217, 165, 91, 0.14)',
-  green500: '#7FAE8C',
-  greenTint: 'rgba(127, 174, 140, 0.14)',
-  red500: '#E06C5E',
-  red600: '#C9544A',
-  redTint: 'rgba(224, 108, 94, 0.14)',
-  blue400: '#7FA3C9',
-  blueTint: 'rgba(127, 163, 201, 0.14)',
+  oak950: '#140E0A',
+  oak900: '#1C1410',
+  oak850: '#241A14',
+  oak800: '#2E2219',
+  oak700: '#3E2E22',
+  oak600: '#57432F',
+  cream: '#F5ECDD',
+  parchment: '#DCCBB2',
+  tobacco: '#AE9A80',
+  amber500: '#E3A24C',
+  amber400: '#F0BC6D',
+  amber700: '#B3772A',
+  amberTint: 'rgba(227, 162, 76, 0.15)',
+  brass: '#C9A66B',
+  brassTint: 'rgba(201, 166, 107, 0.22)',
+  sage500: '#A3C297',
+  sageTint: 'rgba(163, 194, 151, 0.15)',
+  ember500: '#EE7A68',
+  emberTint: 'rgba(238, 122, 104, 0.15)',
+  smoke400: '#9FB4C6',
+  smokeTint: 'rgba(159, 180, 198, 0.14)',
 } as const;
 
 export const colors = {
-  background: palette.charcoal950,
-  surface: palette.charcoal900,
-  surfaceRaised: palette.charcoal850,
-  surfaceHighlight: palette.charcoal800,
-  border: palette.charcoal700,
-  borderStrong: palette.charcoal600,
-  textPrimary: palette.offWhite,
-  textSecondary: palette.offWhiteMuted,
-  textTertiary: palette.slate400,
+  background: palette.oak950,
+  surface: palette.oak900,
+  surfaceRaised: palette.oak850,
+  surfaceHighlight: palette.oak800,
+  border: palette.oak700,
+  borderStrong: palette.oak600,
+  textPrimary: palette.cream,
+  textSecondary: palette.parchment,
+  textTertiary: palette.tobacco,
   accent: palette.amber500,
   accentPressed: palette.amber700,
   accentTint: palette.amberTint,
+  /** Hairlines, icons and small flourishes. */
+  brass: palette.brass,
+  brassTint: palette.brassTint,
   /** Only for completed moderation goals. */
-  goalComplete: palette.green500,
-  goalCompleteTint: palette.greenTint,
+  goalComplete: palette.sage500,
+  goalCompleteTint: palette.sageTint,
   /** Only for safety-critical information. */
-  safety: palette.red500,
-  safetyTint: palette.redTint,
+  safety: palette.ember500,
+  safetyTint: palette.emberTint,
   /** Neutral informational (physiology, water). */
-  info: palette.blue400,
-  infoTint: palette.blueTint,
+  info: palette.smoke400,
+  infoTint: palette.smokeTint,
   /** Data provenance chips. */
-  observed: palette.offWhiteMuted,
+  observed: palette.parchment,
   estimated: palette.amber400,
-  missing: palette.slate400,
-  experimental: palette.blue400,
+  missing: palette.tobacco,
+  experimental: palette.smoke400,
+} as const;
+
+/** iOS ships Georgia; used for headings to give the lounge feel. Body text stays the system font. */
+export const fonts = {
+  serif: 'Georgia',
 } as const;
 
 export const spacing = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 } as const;
-export const radii = { sm: 8, md: 12, lg: 18, xl: 24, pill: 999 } as const;
+export const radii = { sm: 10, md: 14, lg: 20, xl: 28, pill: 999 } as const;
 
 export const typography = {
-  display: { fontSize: 44, lineHeight: 50, fontWeight: '600' as const, letterSpacing: -0.5 },
-  title1: { fontSize: 28, lineHeight: 34, fontWeight: '600' as const, letterSpacing: -0.3 },
-  title2: { fontSize: 22, lineHeight: 28, fontWeight: '600' as const },
+  display: { fontSize: 44, lineHeight: 52, fontWeight: '700' as const, fontFamily: fonts.serif },
+  title1: { fontSize: 32, lineHeight: 38, fontWeight: '700' as const, fontFamily: fonts.serif },
+  title2: { fontSize: 23, lineHeight: 29, fontWeight: '700' as const, fontFamily: fonts.serif },
   headline: { fontSize: 17, lineHeight: 22, fontWeight: '600' as const },
   body: { fontSize: 17, lineHeight: 24, fontWeight: '400' as const },
   callout: { fontSize: 15, lineHeight: 21, fontWeight: '400' as const },
   footnote: { fontSize: 13, lineHeight: 18, fontWeight: '400' as const },
   caption: { fontSize: 12, lineHeight: 16, fontWeight: '500' as const, letterSpacing: 0.3 },
   numeric: { fontSize: 34, lineHeight: 40, fontWeight: '600' as const, fontVariant: ['tabular-nums'] as const },
+  hero: { fontSize: 64, lineHeight: 70, fontWeight: '300' as const, fontVariant: ['tabular-nums'] as const, letterSpacing: -1 },
 } as const;
 
 export const motion = {

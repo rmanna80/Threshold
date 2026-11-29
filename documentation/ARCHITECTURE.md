@@ -48,7 +48,7 @@ recovery models → evaluation & validation gates → model registry → export 
 ## Mobile app
 
 * **Routing:** Expo Router. `(onboarding)` (eligibility → goals → habits → permissions → privacy)
-  and `(tabs)` (Today, Session, Insights, Recovery, Profile), plus modal routes for logging, editing,
+  and `(tabs)` (Tonight, Mornings, Progress, You; the old `session` route redirects to Tonight), plus modal routes for logging, editing,
   label scanning, check-in, emergency information and settings.
 * **State:** `appStore` (preferences, goals, consents), `sessionStore` (open session, drinks,
   interventions), `draftStore` (drink being composed). Server-ish data uses TanStack Query with keys

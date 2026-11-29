@@ -37,6 +37,7 @@ export default function Eligibility() {
   return (
     <OnboardingStep
       step="eligibility"
+      icon="checkmark.shield.fill"
       title="Confirm your age"
       subtitle="Threshold is for adults of legal drinking age. We don’t ask for your date of birth."
       onPrimary={onContinue}

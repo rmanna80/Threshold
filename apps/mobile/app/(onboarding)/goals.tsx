@@ -37,18 +37,18 @@ export default function Goals() {
   };
 
   return (
-    <OnboardingStep step="goals" title="What would you like to change?" subtitle="Choose any that apply. You can change these at any time." onPrimary={onContinue}>
+    <OnboardingStep step="goals" icon="target" title="What would you like to change?" subtitle="Pick any that apply. You can change these any time." onPrimary={onContinue}>
       <ChoiceList options={OBJECTIVE_OPTIONS} selected={objectives} onToggle={toggle} multiple />
-      <SectionHeader title="Personal goals (optional)" />
+      <SectionHeader title="Your goals (optional)" />
       <Card>
         <AppText variant="footnote" color={colors.textSecondary}>
-          These are your own targets, not medical safety limits. Threshold will remind you when you reach them.
+          These are your own targets, not medical safety limits. Threshold lets you know when you reach them. Leave any of them off.
         </AppText>
-        <Stepper label={`Max ${def.labelPlural} per evening`} value={perSession} onChange={setPerSession} min={0} max={30} step={0.5} allowNull />
-        <Stepper label={`Max ${def.labelPlural} per week`} value={perWeek} onChange={setPerWeek} min={0} max={100} allowNull />
+        <Stepper label={`Most ${def.labelPlural} in a night`} value={perSession} onChange={setPerSession} min={0} max={30} step={0.5} allowNull />
+        <Stepper label={`Most ${def.labelPlural} in a week`} value={perWeek} onChange={setPerWeek} min={0} max={100} allowNull />
         <Stepper label="Alcohol-free days per week" value={afDays} onChange={setAfDays} min={0} max={7} allowNull />
         <Stepper
-          label="Pace reminder spacing"
+          label="Remind me if drinks are closer than"
           value={pace}
           onChange={setPace}
           min={15}
@@ -58,7 +58,7 @@ export default function Goals() {
           format={(v) => `${v} min`}
         />
         <AppText variant="footnote" color={colors.textTertiary}>
-          Pace reminders nudge you if drinks are logged closer together than you’d like. Threshold never counts down to your next drink.
+          A gentle nudge if drinks come closer together than you’d like. Threshold never counts down to a next drink.
         </AppText>
       </Card>
       {error ? <AppText color={colors.safety}>{error}</AppText> : null}

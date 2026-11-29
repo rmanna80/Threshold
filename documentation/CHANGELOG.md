@@ -2,7 +2,22 @@
 
 All notable changes. Versions are not yet released; entries follow the development phases.
 
-## [Unreleased] — Phase 7: production readiness (2026-11-27)
+## [Unreleased] — UI redesign (2026-11-28)
+
+### Changed
+- New "whiskey lounge" look: dark oak backgrounds, amber and brass accents, serif headings, SF Symbol
+  icons on cards, rows and buttons. Green still appears only for completed goals and red only for safety.
+- Navigation simplified from five tabs to four: **Tonight** (start the night, total, pace, drinks and
+  ending the night on one screen), **Mornings** (last night, sleep, check-in), **Progress** (weekly
+  charts; pace and Apple Health charts behind "Show more detail") and **You** (goals, watch, privacy).
+- Plain-language copy throughout ("Your usual" instead of baseline, "Still learning · N of 14 days"
+  instead of maturity labels, a standard-drink explainer on the Tonight total).
+- Drink logging rebuilt around a menu of drink types with icons, recent drinks, and a "This counts as"
+  preview while editing; portions shown as ¼, ½, ¾ and "All of it".
+- Catalog: added "Whiskey, neat" (1.5 oz) and "Whiskey on the rocks" (2 oz), both 40% ABV marked as
+  varying by bottle.
+
+## Phase 7: production readiness (2026-11-27)
 
 ### Added
 - Entitlements model (`packages/core/src/entitlements.ts`) with an always-free list covering every
@@ -10,7 +25,7 @@ All notable changes. Versions are not yet released; entries follow the developme
   that walks every screen. Billing remains disabled.
 - Crash-reporting interface with scrubbing and opt-in; no service configured (toggle hidden).
 - Static UI copy safety scan with an explicit allow-list of reviewed disclaimers.
-- Emergency information link on the Today tab.
+- Emergency information link on the Today tab (now Tonight).
 - Health data refresh when the app returns to the foreground (at most every 15 minutes).
 - GitHub Actions: CI (TypeScript, backend on PostgreSQL with migration up/check/down, intelligence,
   `swift test` on macOS), security (gitleaks, npm audit, pip-audit, bandit), CodeQL.

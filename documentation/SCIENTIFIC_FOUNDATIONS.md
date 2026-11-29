@@ -83,6 +83,6 @@ cannot detect or rule out an emergency.
 
 ## Limits of the evidence
 
-Associations shown in Insights are computed from the user's own records, labelled as associations,
+Associations shown in Progress and Mornings are computed from the user's own records, labelled as associations,
 require minimum sample sizes, and come with the reminder that other factors may explain them. No
 finding in Threshold is presented as causal.

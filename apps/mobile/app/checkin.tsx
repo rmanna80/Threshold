@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { AppText, Button, Card, ScoreSelector, Screen, SegmentedControl } from '../components/ui';
+import { AppText, Button, Card, Hint, ScoreSelector, Screen, SegmentedControl } from '../components/ui';
 import { getServices } from '../services/container';
 import { colors, spacing } from '../theme';
 
@@ -64,46 +64,56 @@ export default function Checkin() {
       footer={
         <View style={{ flexDirection: 'row', gap: spacing.sm }}>
           <Button label="Not now" variant="secondary" onPress={() => router.back()} style={{ flex: 1 }} />
-          <Button label="Save" onPress={save} loading={busy} style={{ flex: 2 }} />
+          <Button label="Save" icon="checkmark" onPress={save} loading={busy} style={{ flex: 2 }} />
         </View>
       }
     >
-      <AppText variant="title1" accessibilityRole="header">
-        Morning check-in
-      </AppText>
-      <AppText color={colors.textSecondary}>Answer as many as you like — everything is optional.</AppText>
-      <Card>
-        <ScoreSelector label="How rough do you feel overall?" lowLabel="fine" highLabel="very unwell" value={scores.overallSeverity} onChange={set('overallSeverity')} />
-        <ScoreSelector label="Sleep quality" lowLabel="very poor" highLabel="excellent" value={scores.sleepQuality} onChange={set('sleepQuality')} />
+      <View style={{ gap: spacing.xs, marginTop: spacing.sm }}>
+        <AppText variant="title1" accessibilityRole="header">
+          How are you feeling?
+        </AppText>
+        <AppText color={colors.textSecondary}>Two quick questions. Tap a number, or skip anything you like.</AppText>
+      </View>
+      <Card title="Overall" icon="face.smiling" tone="accent">
+        <ScoreSelector label="How rough do you feel?" lowLabel="fine" highLabel="very unwell" value={scores.overallSeverity} onChange={set('overallSeverity')} />
+        <Hint>0 means you feel fine, 10 means very unwell.</Hint>
+      </Card>
+      <Card title="Sleep" icon="bed.double.fill" tone="info">
+        <ScoreSelector label="How well did you sleep?" lowLabel="very poor" highLabel="excellent" value={scores.sleepQuality} onChange={set('sleepQuality')} />
+        <Hint>0 means very poorly, 10 means great.</Hint>
       </Card>
       {more ? (
-        <Card>
-          <ScoreSelector label="Headache" lowLabel="none" highLabel="severe" value={scores.headache} onChange={set('headache')} />
-          <ScoreSelector label="Fatigue" lowLabel="none" highLabel="severe" value={scores.fatigue} onChange={set('fatigue')} />
-          <ScoreSelector label="Nausea" lowLabel="none" highLabel="severe" value={scores.nausea} onChange={set('nausea')} />
-          <ScoreSelector label="Dizziness" lowLabel="none" highLabel="severe" value={scores.dizziness} onChange={set('dizziness')} />
-          <ScoreSelector label="Mental clarity" lowLabel="very foggy" highLabel="completely clear" value={scores.mentalClarity} onChange={set('mentalClarity')} />
-          <ScoreSelector label="Impact on normal activities" lowLabel="none" highLabel="unable" value={scores.functionalImpairment} onChange={set('functionalImpairment')} />
-          <AppText variant="headline">Did you eat before drinking?</AppText>
-          <SegmentedControl accessibilityLabel="Ate before drinking" options={[{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }]} value={ate} onChange={setAte} />
-          <AppText variant="headline">Water during the evening?</AppText>
-          <SegmentedControl
-            accessibilityLabel="Water during the evening"
-            options={[
-              { value: 'none', label: 'None' },
-              { value: 'some', label: 'Some' },
-              { value: 'regular', label: 'Regularly' },
-            ]}
-            value={hydration}
-            onChange={setHydration}
-          />
-        </Card>
+        <>
+          <Card title="Symptoms" subtitle="0 means none at all" icon="list.bullet.clipboard">
+            <ScoreSelector label="Headache" lowLabel="none" highLabel="severe" value={scores.headache} onChange={set('headache')} />
+            <ScoreSelector label="Tiredness" lowLabel="none" highLabel="severe" value={scores.fatigue} onChange={set('fatigue')} />
+            <ScoreSelector label="Nausea" lowLabel="none" highLabel="severe" value={scores.nausea} onChange={set('nausea')} />
+            <ScoreSelector label="Dizziness" lowLabel="none" highLabel="severe" value={scores.dizziness} onChange={set('dizziness')} />
+            <ScoreSelector label="How clear is your head?" lowLabel="very foggy" highLabel="completely clear" value={scores.mentalClarity} onChange={set('mentalClarity')} />
+            <ScoreSelector label="Getting in the way of your day?" lowLabel="not at all" highLabel="can’t do normal things" value={scores.functionalImpairment} onChange={set('functionalImpairment')} />
+          </Card>
+          <Card title="Last night" icon="moon.stars.fill">
+            <AppText variant="headline">Did you eat before drinking?</AppText>
+            <SegmentedControl accessibilityLabel="Ate before drinking" options={[{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }]} value={ate} onChange={setAte} />
+            <AppText variant="headline">Did you drink water during the night?</AppText>
+            <SegmentedControl
+              accessibilityLabel="Water during the evening"
+              options={[
+                { value: 'none', label: 'None' },
+                { value: 'some', label: 'Some' },
+                { value: 'regular', label: 'Regularly' },
+              ]}
+              value={hydration}
+              onChange={setHydration}
+            />
+          </Card>
+        </>
       ) : (
-        <Button label="Add more detail" variant="ghost" onPress={() => setMore(true)} />
+        <Button label="Add more detail (optional)" icon="plus.circle" variant="ghost" onPress={() => setMore(true)} />
       )}
-      <Card tone="safety">
+      <Card tone="safety" icon="cross.case.fill">
         <AppText variant="footnote">
-          Feeling confused, unable to keep fluids down, or concerned about symptoms? Seek medical help. A check-in score never overrides how you feel.
+          Feeling confused, unable to keep fluids down, or worried about how you feel? Get medical help. A check-in score never overrides how you feel.
         </AppText>
       </Card>
     </Screen>

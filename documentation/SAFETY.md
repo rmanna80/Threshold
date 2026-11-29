@@ -25,7 +25,7 @@ that state what Threshold does *not* do.
 
 ## Emergency information
 
-The Emergency screen is reachable from Today, the active session and Profile, works offline and needs
+The Emergency screen is reachable from Tonight (before and during a night) and the You tab, works offline and needs
 no permissions. It lists critical signs of alcohol overdose following NIAAA public guidance, what to
 do (call emergency services without waiting for every sign, stay with the person, place them on their
 side, don't give food/coffee/alcohol or try to make them vomit), and a one-tap call to the regional
@@ -46,7 +46,7 @@ intoxication.
 * Unknown-strength drinks are counted but contribute no grams; totals say "plus N of unknown
   strength".
 * Health readings show their age; missing data is "no data", never zero.
-* Associations in Insights are labelled as associations with minimum sample sizes.
+* Associations in Progress and Mornings are labelled as associations with minimum sample sizes.
 * Predictions are withheld unless validated, personalised with enough history and given adequate
   input; when shown they carry an interval and "not medical advice … never use it to decide whether
   to drive".

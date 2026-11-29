@@ -101,26 +101,26 @@ export default function EditDrink() {
       footer={
         <View style={{ flexDirection: 'row', gap: spacing.sm }}>
           <Button label="Cancel" variant="secondary" onPress={() => router.back()} style={{ flex: 1 }} />
-          <Button label="Save" onPress={save} loading={busy} disabled={!draftIsValid(draft, def)} style={{ flex: 2 }} />
+          <Button label="Save" icon="checkmark" onPress={save} loading={busy} disabled={!draftIsValid(draft, def)} style={{ flex: 2 }} />
         </View>
       }
     >
-      <AppText variant="title2" accessibilityRole="header">
-        Edit drink
+      <AppText variant="title1" accessibilityRole="header">
+        Change drink
       </AppText>
       <DraftEditor draft={draft} onChange={setDraft} def={def} allowTime={false} editableName />
-      <Card title="Time">
+      <Card title="Time" icon="clock">
         <Stepper
-          label={`Logged ${formatClock(original.consumedAt)}`}
+          label={`Added at ${formatClock(original.consumedAt)}`}
           value={shiftMin}
           min={-180}
           max={180}
           step={5}
           onChange={(v) => setShiftMin(v ?? 0)}
-          format={(v) => (v === 0 ? 'No change' : `${v > 0 ? '+' : ''}${v} min`)}
+          format={(v) => (v === 0 ? 'No change' : `${Math.abs(v)} min ${v > 0 ? 'later' : 'earlier'}`)}
         />
       </Card>
-      <Button label="Delete drink" variant="danger" onPress={remove} />
+      <Button label="Delete this drink" icon="trash" variant="secondary" onPress={remove} />
     </Screen>
   );
 }

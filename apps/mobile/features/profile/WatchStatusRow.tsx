@@ -18,6 +18,6 @@ export function WatchStatusRow() {
   else if (s && !s.supported) subtitle = 'Not supported on this device';
   else if (s && !s.paired) subtitle = 'No Apple Watch paired';
   else if (s && !s.installed) subtitle = 'Threshold isn’t installed on your watch';
-  else if (s) subtitle = s.reachable ? 'Connected' : `Paired · syncs when available${s.pendingTransfers ? ` · ${s.pendingTransfers} pending` : ''}`;
-  return <ListRow title="Apple Watch" subtitle={subtitle} onPress={() => void getServices().watchSync.pushContext().then(() => q.refetch())} />;
+  else if (s) subtitle = s.reachable ? 'Connected · tap to sync now' : `Paired · syncs when it’s nearby${s.pendingTransfers ? ` · ${s.pendingTransfers} waiting` : ''}`;
+  return <ListRow icon="applewatch" title="Apple Watch" subtitle={subtitle} onPress={() => void getServices().watchSync.pushContext().then(() => q.refetch())} />;
 }

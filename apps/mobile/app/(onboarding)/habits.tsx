@@ -64,14 +64,14 @@ export default function Habits() {
   };
 
   return (
-    <OnboardingStep step="habits" title="A little context" subtitle="This tailors reminders and units. Everything here is optional except your standard drink definition." onPrimary={onContinue}>
+    <OnboardingStep step="habits" icon="slider.horizontal.3" title="A little about you" subtitle="This sets up your units and reminders. Only the standard drink choice is required." onPrimary={onContinue}>
       <SectionHeader title="How often do you usually drink?" />
       <ChoiceList options={FREQUENCY} selected={frequency ? [frequency] : []} onToggle={setFrequency} />
 
-      <SectionHeader title="Standard drink definition" />
+      <SectionHeader title="What counts as one drink?" />
       <Card>
         <AppText variant="footnote" color={colors.textSecondary}>
-          Countries define a “standard drink” differently. Choose the one you want totals expressed in.
+          Countries define a “standard drink” differently. Pick the one you want your totals counted in.
         </AppText>
         <ChoiceList
           options={(Object.keys(REGION_LABEL) as Exclude<StandardDrinkRegion, 'CUSTOM'>[]).map((r) => ({
@@ -84,13 +84,13 @@ export default function Habits() {
         />
       </Card>
 
-      <SectionHeader title="Reminder frequency" />
+      <SectionHeader title="How many reminders?" />
       <SegmentedControl
         accessibilityLabel="Reminder frequency"
         options={[
-          { value: 'minimal', label: 'Minimal' },
+          { value: 'minimal', label: 'Fewer' },
           { value: 'standard', label: 'Standard' },
-          { value: 'frequent', label: 'Frequent' },
+          { value: 'frequent', label: 'More' },
         ]}
         value={notif}
         onChange={setNotif}

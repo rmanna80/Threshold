@@ -36,7 +36,7 @@ App Store privacy labels before release.
 
 ## User rights implemented
 
-* **Access/portability:** Profile → Your data → Everything (JSON) or CSVs for drinks, sessions and
+* **Access/portability:** You → Export or delete your data → Everything (JSON) or CSVs for drinks, sessions and
   check-ins. The cloud account has `GET /v1/account/export`.
 * **Deletion:** "Delete all local data" erases every local table and research recordings; cloud
   account deletion (`DELETE /v1/account`) hard-deletes all server rows.

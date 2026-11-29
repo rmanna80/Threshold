@@ -1,21 +1,23 @@
-import { BEVERAGE_TEMPLATES, CATEGORY_LABELS, MINUTE_MS, type BeverageTemplate } from '@threshold/core';
+import { BEVERAGE_TEMPLATES, MINUTE_MS } from '@threshold/core';
+import type { BeverageCategory } from '@threshold/shared-types';
 import { useQueryClient } from '@tanstack/react-query';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, View } from 'react-native';
-import { AppText, Button, Card, ListRow, Screen, SectionHeader } from '../components/ui';
+import { Alert, Pressable, View } from 'react-native';
+import { AppText, Button, Card, IconBadge, ListRow, Screen, SectionHeader } from '../components/ui';
 import { featureFlags } from '../config/featureFlags';
 import { DraftEditor, draftIsValid } from '../features/session/DraftEditor';
 import { draftFromBeverage, draftFromTemplate, ensureBeverage, measurementFromDraft, type DrinkDraft } from '../features/session/drinkInput';
+import { CATEGORY_ICONS, MENU_LABELS } from '../features/session/icons';
 import { useRecentBeverages } from '../features/session/useSessionData';
 import { definitionFor, describeServing } from '../lib/format';
 import { getServices } from '../services/container';
 import { useAppStore } from '../stores/appStore';
 import { useDraftStore } from '../stores/draftStore';
 import { useSessionStore } from '../stores/sessionStore';
-import { colors, spacing } from '../theme';
+import { colors, radii, spacing } from '../theme';
 
-const GROUPS: BeverageTemplate['category'][] = ['beer', 'wine', 'spirits', 'hard_seltzer', 'cider', 'mixed_drink', 'cocktail', 'nonalcoholic', 'water'];
+const MENU: BeverageCategory[] = ['beer', 'wine', 'spirits', 'cocktail', 'hard_seltzer', 'cider', 'mixed_drink', 'nonalcoholic', 'water'];
 
 const BLANK: DrinkDraft = {
   beverageId: null,
@@ -30,6 +32,46 @@ const BLANK: DrinkDraft = {
   minutesAgo: 0,
 };
 
+function Header({ title, onBack, backLabel = 'Close' }: { title: string; onBack: () => void; backLabel?: string }) {
+  return (
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+      <AppText variant="title2" accessibilityRole="header" style={{ flex: 1 }}>
+        {title}
+      </AppText>
+      <Button label={backLabel} variant="ghost" onPress={onBack} />
+    </View>
+  );
+}
+
+function Tile({ category, onPress }: { category: BeverageCategory; onPress: () => void }) {
+  const alcoholic = category !== 'water' && category !== 'nonalcoholic';
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={MENU_LABELS[category]}
+      style={({ pressed }) => [
+        {
+          width: '48%',
+          flexGrow: 1,
+          minHeight: 96,
+          borderRadius: radii.lg,
+          borderWidth: 1,
+          borderColor: colors.border,
+          backgroundColor: colors.surface,
+          padding: spacing.md,
+          gap: spacing.sm,
+          justifyContent: 'space-between',
+        },
+        pressed && { opacity: 0.8, transform: [{ scale: 0.98 }] },
+      ]}
+    >
+      <IconBadge name={CATEGORY_ICONS[category]} size={40} color={alcoholic ? colors.accent : colors.info} background={alcoholic ? colors.accentTint : colors.infoTint} />
+      <AppText variant="headline">{MENU_LABELS[category]}</AppText>
+    </Pressable>
+  );
+}
+
 export default function LogDrink() {
   const prefs = useAppStore((s) => s.preferences);
   const session = useSessionStore((s) => s.session);
@@ -37,6 +79,7 @@ export default function LogDrink() {
   const recent = useRecentBeverages();
   const qc = useQueryClient();
   const def = definitionFor(prefs);
+  const [category, setCategory] = useState<BeverageCategory | null>(null);
   const [draft, setDraft] = useState<DrinkDraft | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -64,7 +107,7 @@ export default function LogDrink() {
         source: draft.templateKey === 'label_scan' ? 'label_scan' : 'manual',
       });
       if (!r.ok) {
-        Alert.alert('Couldn’t log this drink', r.errors.map((e) => e.message).join('\n'));
+        Alert.alert('Couldn’t add this drink', r.errors.map((e) => e.message).join('\n'));
         return;
       }
       void qc.invalidateQueries({ queryKey: ['beverages'] });
@@ -77,17 +120,17 @@ export default function LogDrink() {
   if (!session) {
     return (
       <Screen edges={['top', 'bottom']}>
-        <AppText variant="title2">Start an evening first</AppText>
-        <AppText color={colors.textSecondary}>Drinks are recorded inside an evening session so Threshold can follow your pace.</AppText>
+        <Header title="Start the night first" onBack={() => router.back()} />
+        <AppText color={colors.textSecondary}>Drinks belong to a night so Threshold can follow your pace. Start one and you’re ready to add drinks.</AppText>
         <Button
-          label="Start Evening"
+          label="Start tonight"
+          icon="moon.stars.fill"
           size="large"
           onPress={async () => {
             const r = await start();
-            if (!r.ok) Alert.alert('Couldn’t start a session', r.errors[0]?.message ?? '');
+            if (!r.ok) Alert.alert('Couldn’t start the night', r.errors[0]?.message ?? '');
           }}
         />
-        <Button label="Close" variant="ghost" onPress={() => router.back()} />
       </Screen>
     );
   }
@@ -99,57 +142,78 @@ export default function LogDrink() {
         footer={
           <View style={{ flexDirection: 'row', gap: spacing.sm }}>
             <Button label="Back" variant="secondary" onPress={() => setDraft(null)} style={{ flex: 1 }} />
-            <Button label="Log drink" onPress={submit} loading={busy} disabled={!draftIsValid(draft, def)} style={{ flex: 2 }} testID="confirm-log" />
+            <Button label="Add drink" icon="plus" onPress={submit} loading={busy} disabled={!draftIsValid(draft, def)} style={{ flex: 2 }} testID="confirm-log" />
           </View>
         }
       >
-        <AppText variant="title2" accessibilityRole="header">
-          {draft.name || 'Custom drink'}
-        </AppText>
+        <Header title={draft.name || 'Something else'} onBack={() => router.back()} />
         <DraftEditor draft={draft} onChange={setDraft} def={def} allowTime editableName={draft.templateKey === null || draft.templateKey === 'label_scan'} />
       </Screen>
     );
   }
 
+  if (category) {
+    const items = BEVERAGE_TEMPLATES.filter((t) => t.category === category);
+    return (
+      <Screen edges={['top', 'bottom']}>
+        <Header title={MENU_LABELS[category]} onBack={() => setCategory(null)} backLabel="Back" />
+        <AppText color={colors.textSecondary}>Pick the closest one — you can change the size and strength next.</AppText>
+        <Card>
+          {items.map((t) => (
+            <ListRow
+              key={t.key}
+              icon={CATEGORY_ICONS[t.category]}
+              iconColor={category === 'water' || category === 'nonalcoholic' ? colors.info : colors.accent}
+              title={t.name}
+              subtitle={`${describeServing(t.defaultServing)}${t.abvPercent !== null ? ` · ${t.abvPercent}%` : t.typicalRecipe ? ' · typical recipe' : ''}`}
+              onPress={() => setDraft(draftFromTemplate(t))}
+            />
+          ))}
+        </Card>
+      </Screen>
+    );
+  }
+
+  const usual = (recent.data ?? []).slice(0, 5);
   return (
     <Screen edges={['top', 'bottom']}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <AppText variant="title2" accessibilityRole="header">
-          Log a drink
-        </AppText>
-        <Button label="Close" variant="ghost" onPress={() => router.back()} />
-      </View>
-      <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-        <Button label="Custom drink" variant="secondary" onPress={() => setDraft({ ...BLANK, serving: prefs.unitSystem === 'metric' ? { value: 330, unit: 'ml' } : BLANK.serving })} style={{ flex: 1 }} />
-        {featureFlags.labelScanning ? <Button label="Scan label" variant="secondary" onPress={() => router.push('/scan-label')} style={{ flex: 1 }} /> : null}
-      </View>
+      <Header title="Add a drink" onBack={() => router.back()} />
 
-      {(recent.data ?? []).length > 0 ? (
+      {usual.length > 0 ? (
         <>
-          <SectionHeader title="Recent" />
+          <SectionHeader title="Your usual" />
           <Card>
-            {(recent.data ?? []).map((b) => (
-              <ListRow key={b.id} title={b.name} subtitle={`${describeServing(b.defaultServing)}${b.abvPercent !== null ? ` · ${b.abvPercent}%` : ''}`} onPress={() => setDraft(draftFromBeverage(b))} />
+            {usual.map((b) => (
+              <ListRow
+                key={b.id}
+                icon={CATEGORY_ICONS[b.category]}
+                iconColor={b.category === 'water' || b.category === 'nonalcoholic' ? colors.info : colors.accent}
+                title={b.name}
+                subtitle={`${describeServing(b.defaultServing)}${b.abvPercent !== null ? ` · ${b.abvPercent}%` : ''}`}
+                onPress={() => setDraft(draftFromBeverage(b))}
+              />
             ))}
           </Card>
         </>
       ) : null}
 
-      {GROUPS.map((g) => (
-        <View key={g} style={{ gap: spacing.sm }}>
-          <SectionHeader title={CATEGORY_LABELS[g]} />
-          <Card>
-            {BEVERAGE_TEMPLATES.filter((t) => t.category === g).map((t) => (
-              <ListRow
-                key={t.key}
-                title={t.name}
-                subtitle={`${describeServing(t.defaultServing)}${t.abvPercent !== null ? ` · ${t.abvPercent}%` : t.typicalRecipe ? ' · typical recipe' : ' · strength unknown'}`}
-                onPress={() => setDraft(draftFromTemplate(t))}
-              />
-            ))}
-          </Card>
-        </View>
-      ))}
+      <SectionHeader title="The menu" />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+        {MENU.map((c) => (
+          <Tile key={c} category={c} onPress={() => setCategory(c)} />
+        ))}
+      </View>
+
+      <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+        {featureFlags.labelScanning ? <Button label="Scan a label" icon="camera.viewfinder" variant="secondary" onPress={() => router.push('/scan-label')} style={{ flex: 1 }} /> : null}
+        <Button
+          label="Something else"
+          icon="pencil"
+          variant="secondary"
+          onPress={() => setDraft({ ...BLANK, serving: prefs.unitSystem === 'metric' ? { value: 330, unit: 'ml' } : BLANK.serving })}
+          style={{ flex: 1 }}
+        />
+      </View>
     </Screen>
   );
 }

@@ -87,7 +87,7 @@ export function BarChart({
   );
 }
 
-const LEVEL_COLORS = [colors.surfaceHighlight, 'rgba(217,165,91,0.30)', 'rgba(217,165,91,0.50)', 'rgba(217,165,91,0.75)', colors.accent];
+const LEVEL_COLORS = [colors.surfaceHighlight, 'rgba(227,162,76,0.30)', 'rgba(227,162,76,0.50)', 'rgba(227,162,76,0.75)', colors.accent];
 
 export function CalendarHeatmap({
   cells,

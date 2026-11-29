@@ -11,7 +11,7 @@ export function useNotificationRouting(enabled: boolean): void {
       if (data?.route === 'checkin' && typeof data.sessionId === 'string') {
         router.push({ pathname: '/checkin', params: { sessionId: data.sessionId } });
       } else if (typeof data?.interventionId === 'string') {
-        router.push('/session');
+        router.push('/');
       }
     });
     return () => sub.remove();

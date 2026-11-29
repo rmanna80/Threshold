@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Switch, TextInput, View, type TextInputProps } from 'react-native';
 import { colors, minTouchTarget, radii, spacing } from '../../theme';
 import { AppText } from './AppText';
+import { Icon, IconBadge, type IconName } from './Icon';
 
 /* ------------------------------------------------------------------------ */
 export interface SegmentedOption<T extends string> {
@@ -271,8 +272,8 @@ export function Chip({ label, tone = 'default' }: { label: string; tone?: 'defau
 
 export function SectionHeader({ title, action }: { title: string; action?: ReactNode }) {
   return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.sm }}>
-      <AppText variant="caption" color={colors.textTertiary} accessibilityRole="header">
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.md }}>
+      <AppText variant="caption" color={colors.brass} accessibilityRole="header" style={{ letterSpacing: 1.2 }}>
         {title.toUpperCase()}
       </AppText>
       {action}
@@ -280,11 +281,30 @@ export function SectionHeader({ title, action }: { title: string; action?: React
   );
 }
 
-export function ListRow({ title, subtitle, right, onPress }: { title: string; subtitle?: string; right?: ReactNode; onPress?: () => void }) {
+export function ListRow({
+  title,
+  subtitle,
+  right,
+  onPress,
+  icon,
+  iconColor,
+  destructive,
+}: {
+  title: string;
+  subtitle?: string;
+  right?: ReactNode;
+  onPress?: () => void;
+  icon?: IconName;
+  iconColor?: string;
+  destructive?: boolean;
+}) {
   const body = (
     <>
+      {icon ? <IconBadge name={icon} color={iconColor ?? (destructive ? colors.safety : colors.brass)} background={destructive ? colors.safetyTint : colors.brassTint} /> : null}
       <View style={{ flex: 1, gap: spacing.xxs }}>
-        <AppText variant="body">{title}</AppText>
+        <AppText variant="body" color={destructive ? colors.safety : colors.textPrimary}>
+          {title}
+        </AppText>
         {subtitle ? (
           <AppText variant="footnote" color={colors.textSecondary}>
             {subtitle}
@@ -292,6 +312,7 @@ export function ListRow({ title, subtitle, right, onPress }: { title: string; su
         ) : null}
       </View>
       {right}
+      {onPress && !right ? <Icon name="chevron.right" size={14} color={colors.textTertiary} /> : null}
     </>
   );
   return onPress ? (
@@ -304,8 +325,8 @@ export function ListRow({ title, subtitle, right, onPress }: { title: string; su
 }
 
 const styles = StyleSheet.create({
-  segment: { flexDirection: 'row', backgroundColor: colors.surfaceHighlight, borderRadius: radii.md, padding: spacing.xxs },
-  segmentItem: { flex: 1, minHeight: minTouchTarget - 4, justifyContent: 'center', borderRadius: radii.sm, paddingHorizontal: spacing.xs },
+  segment: { flexDirection: 'row', backgroundColor: colors.surfaceHighlight, borderRadius: radii.pill, padding: 3, borderWidth: 1, borderColor: colors.border },
+  segmentItem: { flex: 1, minHeight: minTouchTarget - 4, justifyContent: 'center', borderRadius: radii.pill, paddingHorizontal: spacing.xs },
   segmentSelected: { backgroundColor: colors.accent },
   choice: {
     flexDirection: 'row',
@@ -313,7 +334,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     padding: spacing.lg,
     borderRadius: radii.md,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
     minHeight: minTouchTarget,
@@ -353,5 +374,5 @@ const styles = StyleSheet.create({
   },
   scoreSelected: { backgroundColor: colors.accent },
   chip: { borderWidth: 1, borderRadius: radii.pill, paddingHorizontal: spacing.sm, paddingVertical: 2, alignSelf: 'flex-start' },
-  listRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: minTouchTarget, paddingVertical: spacing.sm },
+  listRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: minTouchTarget + 8, paddingVertical: spacing.sm },
 });

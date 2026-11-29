@@ -13,7 +13,7 @@ const ALLOWED_DISCLAIMERS: readonly { file: string; startsWith: string }[] = [
   { file: 'app/(onboarding)/welcome.tsx', startsWith: '• It does not measure blood alcohol and cannot tell you whether you are sober.' },
   { file: 'app/(onboarding)/welcome.tsx', startsWith: '• It can never tell you whether it is safe to drive.' },
   { file: 'app/(onboarding)/welcome.tsx', startsWith: '• It does not define a safe amount to drink' },
-  { file: 'app/(tabs)/session.tsx', startsWith: 'Threshold estimates nothing about blood alcohol' },
+  { file: 'features/tonight/TonightScreen.tsx', startsWith: 'Threshold estimates nothing about blood alcohol' },
   { file: 'app/settings/about.tsx', startsWith: '• Threshold does not and cannot measure blood alcohol concentration.' },
   { file: 'app/settings/about.tsx', startsWith: '• It never determines whether you are sober or able to drive.' },
   { file: 'app/settings/about.tsx', startsWith: '• No pace or amount shown in Threshold is a safe limit.' },

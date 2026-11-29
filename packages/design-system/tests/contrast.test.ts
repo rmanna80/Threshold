@@ -11,7 +11,7 @@ describe('accessible contrast', () => {
   });
 
   it('tertiary text, accent, safety and goal colours meet 4.5:1 on the background', () => {
-    for (const c of [colors.textTertiary, colors.accent, colors.safety, colors.goalComplete, colors.info]) {
+    for (const c of [colors.textTertiary, colors.accent, colors.brass, colors.safety, colors.goalComplete, colors.info]) {
       expect(contrastRatio(c, colors.background)).toBeGreaterThanOrEqual(4.5);
     }
   });

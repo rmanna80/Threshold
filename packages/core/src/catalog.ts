@@ -34,6 +34,8 @@ export const BEVERAGE_TEMPLATES: readonly BeverageTemplate[] = Object.freeze([
   // Spirits
   { key: 'spirit_shot_1_5oz', name: 'Spirit shot (40%)', category: 'spirits', defaultServing: oz(1.5), abvPercent: 40, abvVaries: false },
   { key: 'spirit_double_3oz', name: 'Double spirit (40%)', category: 'spirits', defaultServing: oz(3), abvPercent: 40, abvVaries: false },
+  { key: 'whiskey_neat_1_5oz', name: 'Whiskey, neat', category: 'spirits', defaultServing: oz(1.5), abvPercent: 40, abvVaries: true },
+  { key: 'whiskey_rocks_2oz', name: 'Whiskey on the rocks', category: 'spirits', defaultServing: oz(2), abvPercent: 40, abvVaries: true },
   // Seltzer / cider
   { key: 'seltzer_12oz', name: 'Hard seltzer', category: 'hard_seltzer', defaultServing: oz(12), abvPercent: 5, abvVaries: true },
   { key: 'cider_12oz', name: 'Hard cider', category: 'cider', defaultServing: oz(12), abvPercent: 5, abvVaries: true },

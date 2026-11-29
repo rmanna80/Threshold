@@ -2,15 +2,16 @@ import { Redirect, Tabs } from 'expo-router';
 import { SymbolView, type SFSymbol } from 'expo-symbols';
 import type { ColorValue } from 'react-native';
 import { useAppStore } from '../../stores/appStore';
-import { colors } from '../../theme';
+import { colors, fonts } from '../../theme';
 
 function icon(name: SFSymbol) {
   function TabIcon({ color, size }: { color: ColorValue; size: number }) {
-    return <SymbolView name={name} tintColor={typeof color === 'string' ? color : colors.textTertiary} size={size} />;
+    return <SymbolView name={name} tintColor={typeof color === 'string' ? color : colors.textTertiary} size={size} type="hierarchical" />;
   }
   return TabIcon;
 }
 
+/** Four places: Tonight (the main thing), Mornings, Progress, and You. */
 export default function TabsLayout() {
   const onboarded = useAppStore((s) => s.onboardingCompleted);
   if (!onboarded) return <Redirect href="/welcome" />;
@@ -21,14 +22,15 @@ export default function TabsLayout() {
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.textTertiary,
         tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border },
+        tabBarLabelStyle: { fontFamily: fonts.serif, fontSize: 11 },
         sceneStyle: { backgroundColor: colors.background },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Today', tabBarIcon: icon('sun.max') }} />
-      <Tabs.Screen name="session" options={{ title: 'Session', tabBarIcon: icon('wineglass') }} />
-      <Tabs.Screen name="insights" options={{ title: 'Insights', tabBarIcon: icon('chart.bar') }} />
-      <Tabs.Screen name="recovery" options={{ title: 'Recovery', tabBarIcon: icon('bed.double') }} />
-      <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: icon('person.crop.circle') }} />
+      <Tabs.Screen name="index" options={{ title: 'Tonight', tabBarIcon: icon('moon.stars.fill') }} />
+      <Tabs.Screen name="recovery" options={{ title: 'Mornings', tabBarIcon: icon('sunrise.fill') }} />
+      <Tabs.Screen name="insights" options={{ title: 'Progress', tabBarIcon: icon('chart.line.uptrend.xyaxis') }} />
+      <Tabs.Screen name="profile" options={{ title: 'You', tabBarIcon: icon('person.crop.circle') }} />
+      <Tabs.Screen name="session" options={{ href: null }} />
     </Tabs>
   );
 }

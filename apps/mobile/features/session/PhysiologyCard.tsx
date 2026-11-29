@@ -19,16 +19,16 @@ export function PhysiologyCard() {
   if (q.data === undefined) return null;
   if (q.data === null) {
     return (
-      <Card title="Heart rate" right={<Chip label="No recent data" tone="missing" />}>
+      <Card title="Heart rate" icon="heart.fill" tone="info" right={<Chip label="No recent data" tone="missing" />}>
         <AppText variant="footnote" color={colors.textSecondary}>
-          No heart-rate reading from the last few hours is available. This is normal if Apple Health isn’t connected or your watch hasn’t recorded one recently.
+          No reading from the last few hours. That’s normal if Apple Health isn’t connected or your watch hasn’t taken one lately.
         </AppText>
       </Card>
     );
   }
   const d = q.data;
   return (
-    <Card title="Heart rate" subtitle={`Recorded ${formatAge(d.measuredAt, now)}`} right={<Chip label={d.context === 'active' ? 'While active' : 'Apple Health'} />}>
+    <Card title="Heart rate" icon="heart.fill" tone="info" subtitle={`Last reading ${formatAge(d.measuredAt, now)}`} right={<Chip label={d.context === 'active' ? 'While active' : 'Apple Health'} />}>
       <AppText variant="title2">{formatMeasurementValue('heart_rate', d.value)}</AppText>
       <AppText variant="footnote" color={colors.textSecondary}>
         {d.description}
