@@ -25,7 +25,7 @@ that state what Threshold does *not* do.
 
 ## Emergency information
 
-The Emergency screen is reachable from Tonight (before and during a night) and the You tab, works offline and needs
+The Emergency screen is reachable from Tonight (before and during a night), the You tab and the Apple Watch (Home and Tonight), works offline and needs
 no permissions. It lists critical signs of alcohol overdose following NIAAA public guidance, what to
 do (call emergency services without waiting for every sign, stay with the person, place them on their
 side, don't give food/coffee/alcohol or try to make them vomit), and a one-tap call to the regional

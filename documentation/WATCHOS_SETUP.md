@@ -25,10 +25,22 @@ the pure logic can be tested with `swift test` (also run in CI on `macos-15`).
 
 ## What the watch does (and does not do)
 
-* Start/end an evening, log a full or partial drink (recent beverages from the phone), log water,
-  correct or delete the last drink, see pace and session totals, receive haptic reminders.
+* **Home:** start tonight, the morning check-in for last night (two questions, shown for 48 hours
+  after a night ends), this week's drinks and alcohol-free days against your goals, emergency info.
+* **Tonight:** total against your goal, time since the last drink and the last hour, add a drink,
+  water, tonight's drinks (change how much or delete), this week, pause/resume, end the night,
+  emergency info. Haptic pace reminders use the phone's policy.
+* **Adding a drink:** your usual drinks from the phone, then the full menu by type (beer, wine,
+  whiskey & spirits, cocktails, mixed drinks, hard seltzer, cider, alcohol-free, water), then how much
+  (all, ¾, ½, ¼) with a "counts as" preview. Cocktails use the phone's typical-recipe strength and are
+  saved as estimates, exactly as on the phone. Custom drinks, label scanning and changing a drink's
+  strength stay on the phone.
+* **Emergency info:** a call button for the emergency number of the country set on the phone, the
+  Emergency SOS reminder, and the warning signs and what to do (synced from the phone and kept offline).
+* Charts, history and settings stay on the phone.
 * Works offline: state is saved to a protected JSON file (`WatchStore`) and records queue for the
-  phone with `transferUserInfo`; the sync status line shows "Offline · saved on watch" until delivered.
+  phone with `transferUserInfo`; the sync status line shows "Saved on watch" until delivered. Fields
+  added later decode as empty, so an app update never discards saved state.
 * Uses the same intervention policy as the phone (`Shared/InterventionPolicy.swift`).
 * **Foreground only.** watchOS keeps apps running in the background only for specific session types
   (workout, audio, location, and extended-runtime sessions for self care, mindfulness, physical therapy
@@ -53,7 +65,12 @@ paired iPhone + Apple Watch:
 | Area | Test |
 | --- | --- |
 | Pairing | Install both apps; You → Apple Watch shows paired/installed/reachable |
-| Context | Change goals on the phone; the watch reflects them within seconds while reachable |
+| Context | Change goals on the phone; the watch reflects them within seconds while reachable (the phone pushes on goal/preference changes and when it comes to the foreground) |
+| Menu | Add a drink from each menu section; a margarita shows "typical recipe" and appears on the phone as an estimate |
+| Pause | Pause on the watch; the phone shows Paused; adding a drink resumes the night on both |
+| Week | Totals and alcohol-free days match the phone's Tonight screen; drinks added offline are counted once |
+| Check-in | End a night; the watch Home shows the check-in; save it; the phone's Mornings tab shows it and the reminder is cancelled |
+| Emergency | Call button opens the phone call; set another country on the phone and the number changes |
 | Offline logging | Airplane mode on the phone; start an evening and log 3 drinks on the watch; reconnect; all 3 appear once on the phone |
 | Conflicts | Edit the same drink on both devices while disconnected; reconnect; the higher revision wins on both |
 | Concurrent sessions | Start an evening on both devices while disconnected; reconnect; one open session remains |
@@ -62,13 +79,14 @@ paired iPhone + Apple Watch:
 | Termination | Force-quit the watch app mid-session; reopen; session and queued records persist |
 | Research | Research build only: record each label, confirm files arrive on the phone and are deleted from the watch after transfer; withdraw and confirm deletion |
 | Motion permission | First recorder start shows the Motion & Fitness prompt; denying shows the "not available" note |
-| Accessibility | VoiceOver labels on Start/Log buttons; Dynamic Type at the largest size |
+| Accessibility | VoiceOver labels on Start/Add buttons and portions; Dynamic Type at the largest size |
 
 Record device models and OS versions with any results — sampling rates and behaviour differ by model.
 
 ## Known limitations
 
-* The Swift sources outside `Shared/` have not been compiled in this repository's environment; the
-  first Xcode build may surface compile errors that need fixing.
+* The SwiftUI screens (everything outside `Shared/`) compile only in Xcode. The redesigned screens
+  have not been through an Xcode/EAS build yet, so the first build may surface compile errors.
+  `Shared/` is tested with `swift test`.
 * Gesture prompts are disabled: no validated Core ML model is bundled.
 * WatchConnectivity delivery timing is controlled by the system; there is no guarantee of immediacy.

@@ -22,10 +22,10 @@ struct ThresholdWatchApp: App {
                 .onChange(of: model.prefs) { _, _ in syncMotion() }
                 .onChange(of: model.session?.id) { _, _ in syncMotion() }
                 .alert("Possible drinking activity detected", isPresented: $motion.showDetectionPrompt) {
-                    Button("Start evening") { model.startEvening() }
+                    Button("Start tonight") { model.startEvening() }
                     Button("Not now", role: .cancel) {}
                 } message: {
-                    Text("Would you like to start an evening session? Nothing is logged unless you add a drink.")
+                    Text("Start keeping track of tonight? Nothing is added unless you add a drink.")
                 }
         }
     }

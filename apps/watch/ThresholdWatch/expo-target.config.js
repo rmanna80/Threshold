@@ -13,7 +13,7 @@ module.exports = (config) => ({
   bundleIdentifier: '.watchkitapp',
   deploymentTarget: '10.0',
   colors: {
-    $accent: '#D9A55B',
+    $accent: '#E3A24C',
   },
   frameworks: ['WatchConnectivity', 'UserNotifications', 'CoreMotion', 'HealthKit', 'CoreML'],
   entitlements: {

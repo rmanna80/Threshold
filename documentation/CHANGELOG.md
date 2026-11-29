@@ -17,6 +17,21 @@ All notable changes. Versions are not yet released; entries follow the developme
 - Catalog: added "Whiskey, neat" (1.5 oz) and "Whiskey on the rocks" (2 oz), both 40% ABV marked as
   varying by bottle.
 
+### Apple Watch
+- Redesigned in the same whiskey-lounge style: oak backgrounds, amber pill buttons, serif headings,
+  category icons, larger numbers.
+- Now covers what the phone does during a night: pause/resume, the full drink menu by type with
+  portions and a "counts as" preview (typical-recipe cocktails saved as estimates like on the phone),
+  editing or deleting any of tonight's drinks, total against the goal, time since the last drink,
+  this week's totals and alcohol-free days, the morning check-in, and emergency info with a call
+  button. Charts and settings stay on the phone.
+- Protocol (still v1, all additions optional): context adds `menu`, `week`, `emergency` and
+  `checkinPrompt`; records add `checkins`, validated with the check-in schema and kept to one per night
+  on the phone. Saved watch state from older builds still loads.
+- The phone now pushes the watch context when goals or preferences change and when it returns to the
+  foreground.
+- Copy-safety test now also scans the watch screens.
+
 ## Phase 7: production readiness (2026-11-27)
 
 ### Added

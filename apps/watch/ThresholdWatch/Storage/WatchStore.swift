@@ -12,9 +12,32 @@ struct WatchState: Codable, Equatable {
     var lastContext: WatchProtocol.Context?
     var lastContextReceivedAt: EpochMs?
     var interventions: [WatchIntervention]
+    /// Nights checked in on the watch, so the prompt hides before the phone confirms.
+    var completedCheckinSessionIds: [String] = []
 
     static func fresh() -> WatchState {
         WatchState(deviceId: "watch-" + IDs.new(), session: nil, drinks: [], outbox: [], lastContext: nil, lastContextReceivedAt: nil, interventions: [])
+    }
+}
+
+extension WatchState {
+    enum CodingKeys: String, CodingKey {
+        case deviceId, session, drinks, outbox, lastContext, lastContextReceivedAt, interventions, completedCheckinSessionIds
+    }
+
+    /// Fields added after the first release decode as empty, so an update never discards the
+    /// saved session, drinks or unsent records.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        deviceId = try c.decode(String.self, forKey: .deviceId)
+        session = try c.decodeIfPresent(DrinkingSession.self, forKey: .session)
+        drinks = try c.decode([DrinkEvent].self, forKey: .drinks)
+        outbox = try c.decode([OutboxItem].self, forKey: .outbox)
+        // A context from an incompatible phone build is dropped rather than failing the load.
+        lastContext = try? c.decodeIfPresent(WatchProtocol.Context.self, forKey: .lastContext)
+        lastContextReceivedAt = try c.decodeIfPresent(EpochMs.self, forKey: .lastContextReceivedAt)
+        interventions = try c.decodeIfPresent([WatchIntervention].self, forKey: .interventions) ?? []
+        completedCheckinSessionIds = try c.decodeIfPresent([String].self, forKey: .completedCheckinSessionIds) ?? []
     }
 }
 
@@ -22,8 +45,23 @@ struct OutboxItem: Codable, Equatable, Identifiable {
     var id: String
     var sessions: [DrinkingSession]
     var drinks: [DrinkEvent]
+    var checkins: [RecoveryCheckin] = []
     var createdAt: EpochMs
     var attempts: Int
+}
+
+extension OutboxItem {
+    enum CodingKeys: String, CodingKey { case id, sessions, drinks, checkins, createdAt, attempts }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        sessions = try c.decode([DrinkingSession].self, forKey: .sessions)
+        drinks = try c.decode([DrinkEvent].self, forKey: .drinks)
+        checkins = try c.decodeIfPresent([RecoveryCheckin].self, forKey: .checkins) ?? []
+        createdAt = try c.decode(EpochMs.self, forKey: .createdAt)
+        attempts = try c.decode(Int.self, forKey: .attempts)
+    }
 }
 
 final class WatchStore {

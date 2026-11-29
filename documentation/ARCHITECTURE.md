@@ -69,10 +69,16 @@ recovery models → evaluation & validation gates → model registry → export 
 ## Watch app
 
 The watch runs only in the foreground for Threshold's purposes (`HEALTHKIT_INTEGRATION.md`,
-`WATCHOS_SETUP.md`). It can start/end an evening, log full or partial drinks and water, correct the
-last drink, show pace, and deliver haptic reminders using the same policy as the phone. Records go
-to the phone with `transferUserInfo` (queued by the system); the phone answers with its latest state
-in the application context. Conflicts are resolved by revision, then `updatedAt`, then device id.
+`WATCHOS_SETUP.md`). It can start, pause and end a night, add any drink from the phone's menu (full or
+partial, plus water), change or delete tonight's drinks, show the total against the goal and the
+time since the last drink, show this week's totals and alcohol-free days, take the two-question
+morning check-in, show emergency information with a call button, and deliver haptic reminders using
+the same policy as the phone. Records (sessions, drinks, check-ins) go to the phone with
+`transferUserInfo` (queued by the system); the phone answers with its latest state in the application
+context, which also carries the drink menu, this week's totals (with the session ids they include, so
+the watch adds only drinks the phone has not counted), the emergency number and warning signs, and
+any pending check-in. New context fields are optional so older builds keep working. Conflicts are
+resolved by revision, then `updatedAt`, then device id; a night keeps one check-in (the first saved).
 
 ## Sync
 

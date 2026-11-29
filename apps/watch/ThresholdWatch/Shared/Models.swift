@@ -231,6 +231,76 @@ public struct DrinkingSession: Codable, Equatable, Identifiable, Sendable {
     public var isOpen: Bool { status != .ended && deletedAt == nil }
 }
 
+/// Mirrors RecoveryCheckin in packages/shared-types (scores are integers 0–10 or null).
+public struct RecoveryCheckin: Codable, Equatable, Identifiable, Sendable {
+    public var id: String
+    public var sessionId: String?
+    public var localDate: String
+    public var completedAt: EpochMs
+    public var headache: Int?
+    public var fatigue: Int?
+    public var nausea: Int?
+    public var dizziness: Int?
+    public var sleepQuality: Int?
+    public var mentalClarity: Int?
+    public var overallSeverity: Int?
+    public var functionalImpairment: Int?
+    public var ateBeforeDrinking: Bool?
+    public var hydrationReported: String?
+    public var revision: Int
+    public var updatedAt: EpochMs
+    public var deletedAt: EpochMs?
+
+    public init(
+        id: String, sessionId: String?, localDate: String, completedAt: EpochMs, overallSeverity: Int?, sleepQuality: Int?,
+        revision: Int = 1, updatedAt: EpochMs
+    ) {
+        self.id = id
+        self.sessionId = sessionId
+        self.localDate = localDate
+        self.completedAt = completedAt
+        self.headache = nil
+        self.fatigue = nil
+        self.nausea = nil
+        self.dizziness = nil
+        self.sleepQuality = sleepQuality
+        self.mentalClarity = nil
+        self.overallSeverity = overallSeverity
+        self.functionalImpairment = nil
+        self.ateBeforeDrinking = nil
+        self.hydrationReported = nil
+        self.revision = revision
+        self.updatedAt = updatedAt
+        self.deletedAt = nil
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id, sessionId, localDate, completedAt, headache, fatigue, nausea, dizziness, sleepQuality, mentalClarity
+        case overallSeverity, functionalImpairment, ateBeforeDrinking, hydrationReported, revision, updatedAt, deletedAt
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(sessionId, forKey: .sessionId)
+        try c.encode(localDate, forKey: .localDate)
+        try c.encode(completedAt, forKey: .completedAt)
+        try c.encode(headache, forKey: .headache)
+        try c.encode(fatigue, forKey: .fatigue)
+        try c.encode(nausea, forKey: .nausea)
+        try c.encode(dizziness, forKey: .dizziness)
+        try c.encode(sleepQuality, forKey: .sleepQuality)
+        try c.encode(mentalClarity, forKey: .mentalClarity)
+        try c.encode(overallSeverity, forKey: .overallSeverity)
+        try c.encode(functionalImpairment, forKey: .functionalImpairment)
+        try c.encode(ateBeforeDrinking, forKey: .ateBeforeDrinking)
+        try c.encode(hydrationReported, forKey: .hydrationReported)
+        try c.encode(revision, forKey: .revision)
+        try c.encode(updatedAt, forKey: .updatedAt)
+        try c.encode(deletedAt, forKey: .deletedAt)
+    }
+}
+
 // MARK: - Identifiers & time
 
 public enum IDs {
@@ -246,4 +316,33 @@ public enum IDs {
 public enum WallClock {
     public static func nowMs(_ date: Date = Date()) -> EpochMs { EpochMs((date.timeIntervalSince1970 * 1000).rounded()) }
     public static func tzOffsetMin(_ date: Date = Date(), timeZone: TimeZone = .current) -> Int { timeZone.secondsFromGMT(for: date) / 60 }
+}
+
+/// Port of localDateKey / addDays / daysBetween in packages/core/src/time.ts. Keys are
+/// "YYYY-MM-DD" strings, so they compare correctly as plain strings.
+public enum LocalDate {
+    private static let utc: Calendar = {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(identifier: "UTC")!
+        return c
+    }()
+
+    public static func key(_ at: EpochMs, tzOffsetMin: Int, dayBoundaryHour: Int = 0) -> String {
+        let shiftedMs = at + EpochMs(tzOffsetMin) * 60_000 - EpochMs(dayBoundaryHour) * 3_600_000
+        let date = Date(timeIntervalSince1970: Double(shiftedMs) / 1000)
+        let p = utc.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", p.year ?? 0, p.month ?? 0, p.day ?? 0)
+    }
+
+    private static func date(_ key: String) -> Date? {
+        let parts = key.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return nil }
+        return utc.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
+    }
+
+    /// Whole days from `a` to `b` (negative when `b` is earlier); nil for malformed keys.
+    public static func daysBetween(_ a: String, _ b: String) -> Int? {
+        guard let da = date(a), let db = date(b) else { return nil }
+        return Int((db.timeIntervalSince(da) / 86_400).rounded())
+    }
 }

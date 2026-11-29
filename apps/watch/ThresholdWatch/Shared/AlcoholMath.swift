@@ -41,8 +41,13 @@ public enum AlcoholMath {
         case implausibleVolume = "implausible_volume"
     }
 
+    /// Same note the phone stores for drinks calculated from a typical recipe.
+    public static let typicalRecipeNote = "Calculated from a typical recipe; actual pours vary."
+
     /// Deterministic measurement; never assumes a missing ABV (returns nil grams instead).
-    public static func measure(serving: VolumeInput, fractionConsumed: Double, abvPercent: Double?, standardDrinkGrams: Double) -> Result<Measurement, MeasureError> {
+    /// `typicalRecipe` marks an ABV that came from a typical cocktail recipe: the drink is then an
+    /// estimate, exactly as on the phone.
+    public static func measure(serving: VolumeInput, fractionConsumed: Double, abvPercent: Double?, standardDrinkGrams: Double, typicalRecipe: Bool = false) -> Result<Measurement, MeasureError> {
         guard serving.value.isFinite, serving.value > 0 else { return .failure(.invalidVolume) }
         guard fractionConsumed.isFinite, fractionConsumed > 0, fractionConsumed <= 1 else { return .failure(.invalidFraction) }
         if let abv = abvPercent, !(abv.isFinite && abv >= 0 && abv <= 100) { return .failure(.invalidAbv) }
@@ -58,8 +63,8 @@ public enum AlcoholMath {
                 ethanolGrams: grams,
                 standardDrinks: grams / standardDrinkGrams,
                 standardDrinkGrams: standardDrinkGrams,
-                confirmation: .userConfirmed,
-                uncertainty: DrinkUncertainty(abvKnown: true)
+                confirmation: typicalRecipe ? .estimated : .userConfirmed,
+                uncertainty: DrinkUncertainty(abvKnown: true, note: typicalRecipe ? typicalRecipeNote : nil)
             ))
         }
         return .success(Measurement(

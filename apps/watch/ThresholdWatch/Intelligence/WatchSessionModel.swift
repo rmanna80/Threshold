@@ -47,11 +47,31 @@ final class WatchSessionModel {
         return state.drinks.filter { $0.sessionId == s.id && $0.deletedAt == nil }.sorted { $0.consumedAt > $1.consumedAt }
     }
     var beverages: [WatchProtocol.Beverage] { state.lastContext?.beverages ?? [] }
+    /// The phone's full drink menu (empty until the first sync with a phone that sends it).
+    var menu: [WatchProtocol.Beverage] { state.lastContext?.menu ?? [] }
+    var emergency: WatchProtocol.Emergency? { state.lastContext?.emergency }
     var pendingCount: Int { state.outbox.count }
     var hasPhoneContext: Bool { state.lastContext != nil }
+    var isPaused: Bool { session?.status == .paused }
+    var weeklyGoal: Double? { state.lastContext?.week?.maxStandardDrinksPerWeek }
+    var alcoholFreeGoal: Int? { state.lastContext?.week?.alcoholFreeDaysPerWeek }
 
     func pace(now: EpochMs = WallClock.nowMs()) -> PaceSnapshot {
         PaceTracker(events: activeDrinks.map { PaceEvent($0) }).snapshot(now: now)
+    }
+
+    /// This week's totals, including drinks the phone has not received yet. Nil before the first
+    /// sync, or when the last summary is from a previous week.
+    func week(now: EpochMs = WallClock.nowMs()) -> WeekMath.Summary? {
+        guard let w = state.lastContext?.week else { return nil }
+        return WeekMath.summarize(week: w, localDrinks: state.drinks, now: now, tzOffsetMin: WallClock.tzOffsetMin())
+    }
+
+    /// The morning check-in waiting for last night, if any (hidden during a night).
+    func checkinPrompt(now: EpochMs = WallClock.nowMs()) -> WatchProtocol.CheckinPrompt? {
+        guard session == nil, let p = state.lastContext?.checkinPrompt else { return nil }
+        guard !state.completedCheckinSessionIds.contains(p.sessionId), now - p.endedAt < 48 * 3_600_000 else { return nil }
+        return p
     }
 
     // MARK: Actions
@@ -65,6 +85,21 @@ final class WatchSessionModel {
         state.interventions = []
         enqueue(sessions: [s], drinks: [])
         WKInterfaceDevice.current().play(.start)
+    }
+
+    func pauseSession() {
+        guard let s = session, let paused = SessionLogic.pause(s, now: WallClock.nowMs(), deviceId: state.deviceId) else { return }
+        state.session = paused
+        enqueue(sessions: [paused], drinks: [])
+        WKInterfaceDevice.current().play(.click)
+    }
+
+    func resumeSession() {
+        guard let s = session, s.status == .paused else { return }
+        let resumed = SessionLogic.resumeIfPaused(s, now: WallClock.nowMs(), deviceId: state.deviceId)
+        state.session = resumed
+        enqueue(sessions: [resumed], drinks: [])
+        WKInterfaceDevice.current().play(.click)
     }
 
     func endSession() {
@@ -83,7 +118,8 @@ final class WatchSessionModel {
         let result = SessionLogic.makeDrink(
             sessionId: s.id, beverageId: beverage.id, name: beverage.name, category: category,
             serving: VolumeInput(value: beverage.servingValue, unit: unit), fraction: fraction, abvPercent: beverage.abvPercent,
-            standardDrinkGrams: prefs.standardDrinkGrams, now: now, tzOffsetMin: WallClock.tzOffsetMin(), deviceId: state.deviceId
+            standardDrinkGrams: prefs.standardDrinkGrams, now: now, tzOffsetMin: WallClock.tzOffsetMin(), deviceId: state.deviceId,
+            typicalRecipe: beverage.typicalRecipe == true && beverage.abvPercent != nil
         )
         guard case .success(let drink) = result else {
             WKInterfaceDevice.current().play(.failure)
@@ -122,6 +158,22 @@ final class WatchSessionModel {
         enqueue(sessions: [], drinks: [updated])
     }
 
+    /// Standard drinks a serving would add (nil when its strength is unknown).
+    func preview(_ beverage: WatchProtocol.Beverage, fraction: Double) -> Double? {
+        let unit = VolumeUnit(rawValue: beverage.servingUnit) ?? .flOzUS
+        guard case .success(let m) = AlcoholMath.measure(serving: VolumeInput(value: beverage.servingValue, unit: unit), fractionConsumed: fraction, abvPercent: beverage.abvPercent, standardDrinkGrams: prefs.standardDrinkGrams) else { return nil }
+        return m.standardDrinks
+    }
+
+    func submitCheckin(sessionId: String?, overallSeverity: Int?, sleepQuality: Int?) {
+        let now = WallClock.nowMs()
+        // The phone dates check-ins by calendar day (no day-boundary shift); match it.
+        let checkin = SessionLogic.makeCheckin(sessionId: sessionId, overallSeverity: overallSeverity, sleepQuality: sleepQuality, now: now, tzOffsetMin: WallClock.tzOffsetMin(), dayBoundaryHour: 0)
+        if let id = sessionId { state.completedCheckinSessionIds = Array((state.completedCheckinSessionIds + [id]).suffix(20)) }
+        enqueue(sessions: [], drinks: [], checkins: [checkin])
+        WKInterfaceDevice.current().play(.success)
+    }
+
     func dismissBanner() { banner = nil }
 
     // MARK: Interventions (on-watch; haptic + local notification)
@@ -151,8 +203,8 @@ final class WatchSessionModel {
 
     // MARK: Sync
 
-    private func enqueue(sessions: [DrinkingSession], drinks: [DrinkEvent]) {
-        state.outbox.append(OutboxItem(id: IDs.new(), sessions: sessions, drinks: drinks, createdAt: WallClock.nowMs(), attempts: 0))
+    private func enqueue(sessions: [DrinkingSession], drinks: [DrinkEvent], checkins: [RecoveryCheckin] = []) {
+        state.outbox.append(OutboxItem(id: IDs.new(), sessions: sessions, drinks: drinks, checkins: checkins, createdAt: WallClock.nowMs(), attempts: 0))
         persist()
         flushOutbox()
     }
@@ -165,7 +217,7 @@ final class WatchSessionModel {
             let item = state.outbox[i]
             if outstanding.contains(item.id) { continue }
             if item.attempts > 0 && !retry { continue }
-            guard let payload = try? WatchProtocol.encodeRecords(.init(sessions: item.sessions, drinks: item.drinks), messageId: item.id, sentAt: WallClock.nowMs()) else { continue }
+            guard let payload = try? WatchProtocol.encodeRecords(.init(sessions: item.sessions, drinks: item.drinks, checkins: item.checkins), messageId: item.id, sentAt: WallClock.nowMs()) else { continue }
             if connectivity.send(payload) { state.outbox[i].attempts += 1 }
         }
         persist()

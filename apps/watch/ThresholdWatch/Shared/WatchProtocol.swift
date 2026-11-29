@@ -5,13 +5,46 @@ import Foundation
 public enum WatchProtocol {
     public static let version = 1
 
-    public struct Beverage: Codable, Equatable, Identifiable, Sendable {
+    public struct Beverage: Codable, Hashable, Identifiable, Sendable {
         public var id: String
         public var name: String
         public var category: String
         public var servingValue: Double
         public var servingUnit: String
+        /// For typical-recipe cocktails this is the recipe's effective ABV, computed by the phone.
         public var abvPercent: Double?
+        /// Logged as an estimate from a typical recipe (absent from older phone builds).
+        public var typicalRecipe: Bool? = nil
+        /// Strength differs widely by product (absent from older phone builds).
+        public var abvVaries: Bool? = nil
+    }
+
+    /// This week's totals as the phone knows them. Drinks from `countedSessionIds` are already
+    /// included; the watch adds drinks from any other session it holds (see `WeekMath`).
+    public struct Week: Codable, Equatable, Sendable {
+        public var from: String
+        public var to: String
+        public var dayBoundaryHour: Int
+        public var countedSessionIds: [String]
+        public var standardDrinks: Double
+        public var drinkingDays: [String]
+        public var unknownStrength: Int
+        public var maxStandardDrinksPerWeek: Double?
+        public var alcoholFreeDaysPerWeek: Int?
+    }
+
+    public struct Emergency: Codable, Equatable, Sendable {
+        public var number: String
+        public var name: String
+        public var notes: String
+        public var signs: [String]
+        public var actions: [String]
+    }
+
+    /// The last ended night still waiting for a morning check-in (the phone shows it for 48 h).
+    public struct CheckinPrompt: Codable, Equatable, Sendable {
+        public var sessionId: String
+        public var endedAt: EpochMs
     }
 
     public struct Prefs: Codable, Equatable, Sendable {
@@ -40,14 +73,21 @@ public enum WatchProtocol {
         public var goals: SessionGoalSnapshot
         public var prefs: Prefs
         public var beverages: [Beverage]
+        // Added after the first release; optional so older phone builds still decode.
+        public var menu: [Beverage]?
+        public var week: Week?
+        public var emergency: Emergency?
+        public var checkinPrompt: CheckinPrompt?
     }
 
     public struct Records: Codable, Sendable {
         public var sessions: [DrinkingSession]
         public var drinks: [DrinkEvent]
-        public init(sessions: [DrinkingSession], drinks: [DrinkEvent]) {
+        public var checkins: [RecoveryCheckin]
+        public init(sessions: [DrinkingSession], drinks: [DrinkEvent], checkins: [RecoveryCheckin] = []) {
             self.sessions = sessions
             self.drinks = drinks
+            self.checkins = checkins
         }
     }
 

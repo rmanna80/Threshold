@@ -50,6 +50,8 @@ export default function Checkin() {
       await repos.checkins.upsert(checkin);
       await outbox.record('recovery_checkin', checkin, now);
       await reminders.onCheckinSaved(checkin.sessionId);
+      // Clears the check-in prompt on the watch.
+      void getServices().watchSync.pushContext();
       void qc.invalidateQueries({ queryKey: ['analytics'] });
       void qc.invalidateQueries({ queryKey: ['history'] });
       router.back();

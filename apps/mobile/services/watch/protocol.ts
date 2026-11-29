@@ -14,7 +14,43 @@ export interface WatchBeverage {
   category: string;
   servingValue: number;
   servingUnit: string;
+  /** For typical-recipe cocktails this is the recipe's effective ABV (same rule as the phone). */
   abvPercent: number | null;
+  /** Logged as an estimate from a typical recipe (cocktails). */
+  typicalRecipe?: boolean;
+  /** Strength differs widely by product. */
+  abvVaries?: boolean;
+}
+
+/**
+ * This week's totals as the phone knows them. Drinks from `countedSessionIds` are included;
+ * the watch adds drinks from any other session it holds (the open one, or one the phone has not
+ * received yet), so nothing is counted twice.
+ */
+export interface WatchWeek {
+  from: string;
+  to: string;
+  dayBoundaryHour: number;
+  countedSessionIds: string[];
+  standardDrinks: number;
+  drinkingDays: string[];
+  unknownStrength: number;
+  maxStandardDrinksPerWeek: number | null;
+  alcoholFreeDaysPerWeek: number | null;
+}
+
+export interface WatchEmergency {
+  number: string;
+  name: string;
+  notes: string;
+  signs: string[];
+  actions: string[];
+}
+
+/** The most recent ended night still waiting for a morning check-in (shown for 48 h). */
+export interface WatchCheckinPrompt {
+  sessionId: string;
+  endedAt: number;
 }
 
 export interface WatchContext {
@@ -37,6 +73,11 @@ export interface WatchContext {
     dominantHand?: 'left' | 'right';
   };
   beverages: WatchBeverage[];
+  /** Full drink menu (built-in templates). Optional for older watch builds. */
+  menu?: WatchBeverage[];
+  week?: WatchWeek;
+  emergency?: WatchEmergency;
+  checkinPrompt?: WatchCheckinPrompt | null;
 }
 
 export function encodeContext(ctx: WatchContext): Record<string, string | number> {
@@ -54,10 +95,11 @@ const inboundSchema = z.object({
 const recordsSchema = z.object({
   sessions: z.array(z.unknown()).max(50).default([]),
   drinks: z.array(z.unknown()).max(500).default([]),
+  checkins: z.array(z.unknown()).max(20).default([]),
 });
 
 export type InboundWatchMessage =
-  | { id: string; type: 'records'; sessions: unknown[]; drinks: unknown[] }
+  | { id: string; type: 'records'; sessions: unknown[]; drinks: unknown[]; checkins: unknown[] }
   | { id: string; type: 'request_context' };
 
 export function decodeInbound(raw: Record<string, unknown>): { ok: true; message: InboundWatchMessage } | { ok: false; error: string; id: string | null } {
@@ -74,5 +116,5 @@ export function decodeInbound(raw: Record<string, unknown>): { ok: true; message
   }
   const body = recordsSchema.safeParse(parsed);
   if (!body.success) return { ok: false, error: 'invalid records body', id };
-  return { ok: true, message: { id: env.data.id, type: 'records', sessions: body.data.sessions, drinks: body.data.drinks } };
+  return { ok: true, message: { id: env.data.id, type: 'records', sessions: body.data.sessions, drinks: body.data.drinks, checkins: body.data.checkins } };
 }

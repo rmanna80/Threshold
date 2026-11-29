@@ -61,11 +61,11 @@ data · 🧾 requires validation · 🍎 platform-restricted · ⛔ not implemen
 | Data export (JSON/CSV with formula-injection protection) and delete-all | ✅ | |
 | Optional cloud sync (outbox, idempotency, revision merge) and backend API | ✅ | Tested on SQLite and PostgreSQL; no server is deployed |
 | Analytics and insights (correlations described as associations only) | ✅ | |
-| Apple Watch app (start/end, log full/partial/water, correct, haptics, offline queue) | 🧪 ⌚ | Swift is not compiled in this environment; core logic is covered by `swift test` in macOS CI |
+| Apple Watch app (start/pause/end, full drink menu with partial drinks and water, edit/delete, pace and goal, weekly totals, morning check-in, emergency info, haptics, offline queue) | 🧪 ⌚ | The watch target built in an EAS development build before the redesign; the redesigned SwiftUI screens compile only in Xcode and have not been built yet. Core logic (`Shared/`) is covered by `swift test` |
 | WatchConnectivity bridge (phone native module + watch manager) | 🧪 ⌚ | Phone-side sync logic is tested with an in-memory transport |
 | HealthKit reading (HR, resting HR, HRV SDNN, respiratory rate, sleep, wrist temperature) | 🧪 ⌚ 🍎 | Provider is untested on hardware; read authorisation is hidden by iOS by design |
 | Baselines (median/MAD, maturity, freshness) and descriptive deviations | ✅ | |
-| Morning check-in and recovery reminders | ✅ | |
+| Morning check-in and recovery reminders | ✅ | Also on the watch (two questions); check-ins from the watch are validated and de-duplicated per night on the phone |
 | Label scanning (Apple Vision OCR) | 🧪 ⌚ | Parser is tested; OCR needs a device |
 | Gesture research recorder (watch → phone JSONL, consent, withdrawal) | 🧪 ⌚ 🔬 | Research builds only (`EXPO_PUBLIC_RESEARCH_BUILD=1`) |
 | Gesture recognition models (classical, DTW, optional deep) | ✅ pipeline / 📊 🧾 | Only synthetic data exists; no model is trained on real people |

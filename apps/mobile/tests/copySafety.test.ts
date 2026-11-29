@@ -45,4 +45,19 @@ describe('static copy safety', () => {
     }
     expect(violations).toEqual([]);
   });
+
+  it('applies the same rules to the Apple Watch app’s screens', () => {
+    const watch = join(__dirname, '..', '..', 'watch', 'ThresholdWatch');
+    const swiftFiles = ['Views', 'App'].flatMap((d) => readdirSync(join(watch, d)).filter((n) => n.endsWith('.swift')).map((n) => join(watch, d, n)));
+    expect(swiftFiles.length).toBeGreaterThan(3);
+    const violations: string[] = [];
+    for (const f of swiftFiles) {
+      const src = readFileSync(f, 'utf8');
+      for (const m of src.matchAll(/"([^"\n]{12,})"/g)) {
+        const s = m[1] ?? '';
+        if (!checkMessage(s).safe) violations.push(`${relative(watch, f)}: ${s.slice(0, 100)}`);
+      }
+    }
+    expect(violations).toEqual([]);
+  });
 });

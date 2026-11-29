@@ -9,7 +9,7 @@
 | Mobile | Jest (`jest-expo`) with sql.js | `apps/mobile/tests` | Migrations and repositories, session service, app store, interventions and reminders, watch sync, cloud sync against a fake server, health/analytics/export/deletion, research enrolment, recovery prediction service, route entitlements, crash scrubbing, static copy safety |
 | Backend | pytest (SQLite or PostgreSQL) | `backend/tests` | Auth (Argon2id, rotation, reuse detection, rate limits, headers, body limits, config refusal), sync (idempotency, stale/deferred/rejected, cross-account isolation, alcohol-math check), export, deletion, research gating |
 | Intelligence | pytest | `intelligence/tests` | Consumption parity, signal processing, gesture pipeline (leakage, metrics, DTW, abstention, export refusal, watch-format loader), baselines/anomalies, recovery features parity, recovery pipeline, partial pooling |
-| Watch core | XCTest (`swift test`) | `apps/watch/Tests` | Alcohol math and pace vectors, protocol encoding (explicit nulls), conflict merge, intervention policy |
+| Watch core | XCTest (`swift test`) | `apps/watch/Tests` | Alcohol math and pace vectors, protocol encoding (explicit nulls), conflict merge, intervention policy, pause, typical-recipe estimates, check-in encoding, local date keys, weekly totals |
 
 ## Cross-language vectors
 
@@ -31,7 +31,7 @@ npm test                                         # all TypeScript suites
 (cd backend && pytest)                           # SQLite
 (cd backend && TEST_DATABASE_URL=postgresql+psycopg://… pytest)
 (cd intelligence && pytest)
-(cd apps/watch && swift test)                    # macOS
+(cd apps/watch && swift test)                    # macOS, or Linux with Swift 5.10+ (Shared/ only)
 ```
 
 CI (`.github/workflows/ci.yml`) runs all of these, plus migration up/check/down on PostgreSQL, lint,

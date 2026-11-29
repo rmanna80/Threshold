@@ -22,6 +22,18 @@ public enum SessionLogic {
         return n
     }
 
+    /// Port of pauseSession: only an active session can be paused.
+    public static func pause(_ s: DrinkingSession, now: EpochMs, deviceId: String) -> DrinkingSession? {
+        guard s.status == .active, now >= s.startedAt else { return nil }
+        var n = s
+        n.status = .paused
+        n.pauses.append(PauseInterval(startedAt: now, endedAt: nil))
+        n.revision += 1
+        n.updatedAt = now
+        n.deviceId = deviceId
+        return n
+    }
+
     public static func resumeIfPaused(_ s: DrinkingSession, now: EpochMs, deviceId: String) -> DrinkingSession {
         guard s.status == .paused else { return s }
         var n = s
@@ -41,11 +53,11 @@ public enum SessionLogic {
     public static func makeDrink(
         sessionId: String, beverageId: String?, name: String, category: BeverageCategory, serving: VolumeInput,
         fraction: Double, abvPercent: Double?, standardDrinkGrams: Double, now: EpochMs, consumedAt: EpochMs? = nil,
-        tzOffsetMin: Int, deviceId: String, source: DataSource = .watch
+        tzOffsetMin: Int, deviceId: String, source: DataSource = .watch, typicalRecipe: Bool = false
     ) -> Result<DrinkEvent, DrinkError> {
         let at = consumedAt ?? now
         if at > now + 5 * 60_000 { return .failure(.futureTime) }
-        switch AlcoholMath.measure(serving: serving, fractionConsumed: fraction, abvPercent: abvPercent, standardDrinkGrams: standardDrinkGrams) {
+        switch AlcoholMath.measure(serving: serving, fractionConsumed: fraction, abvPercent: abvPercent, standardDrinkGrams: standardDrinkGrams, typicalRecipe: typicalRecipe) {
         case .failure(let e):
             return .failure(.measurement(e))
         case .success(let m):
@@ -81,5 +93,45 @@ public enum SessionLogic {
         n.updatedAt = now
         n.deviceId = deviceId
         return n
+    }
+
+    /// The two-question morning check-in from the watch. Scores are clamped to 0–10.
+    public static func makeCheckin(sessionId: String?, overallSeverity: Int?, sleepQuality: Int?, now: EpochMs, tzOffsetMin: Int, dayBoundaryHour: Int) -> RecoveryCheckin {
+        func clamp(_ v: Int?) -> Int? { v.map { min(10, max(0, $0)) } }
+        return RecoveryCheckin(
+            id: IDs.new(), sessionId: IDs.isUUID(sessionId) ? sessionId?.lowercased() : nil,
+            localDate: LocalDate.key(now, tzOffsetMin: tzOffsetMin, dayBoundaryHour: dayBoundaryHour), completedAt: now,
+            overallSeverity: clamp(overallSeverity), sleepQuality: clamp(sleepQuality), updatedAt: now
+        )
+    }
+}
+
+/// This week's totals on the watch: the phone's summary plus drinks the phone has not counted.
+public enum WeekMath {
+    public struct Summary: Equatable, Sendable {
+        public var standardDrinks: Double
+        public var unknownStrength: Int
+        public var drinkingDays: Int
+        public var alcoholFreeDays: Int
+        public var elapsedDays: Int
+    }
+
+    /// Returns nil when the summary is for a different week than today (open the phone to refresh).
+    public static func summarize(week: WatchProtocol.Week, localDrinks: [DrinkEvent], now: EpochMs, tzOffsetMin: Int) -> Summary? {
+        let today = LocalDate.key(now, tzOffsetMin: tzOffsetMin, dayBoundaryHour: week.dayBoundaryHour)
+        guard today >= week.from, today <= week.to, let offset = LocalDate.daysBetween(week.from, today) else { return nil }
+        let counted = Set(week.countedSessionIds)
+        var days = Set(week.drinkingDays)
+        var total = week.standardDrinks
+        var unknown = week.unknownStrength
+        for d in localDrinks where !counted.contains(d.sessionId) && d.countsTowardConsumption {
+            let key = LocalDate.key(d.consumedAt, tzOffsetMin: d.tzOffsetMin, dayBoundaryHour: week.dayBoundaryHour)
+            guard key >= week.from, key <= today else { continue }
+            days.insert(key)
+            if let std = d.standardDrinks { total += std } else { unknown += 1 }
+        }
+        let elapsed = offset + 1
+        let drinking = days.filter { $0 <= today }.count
+        return Summary(standardDrinks: total, unknownStrength: unknown, drinkingDays: drinking, alcoholFreeDays: max(0, elapsed - drinking), elapsedDays: elapsed)
     }
 }

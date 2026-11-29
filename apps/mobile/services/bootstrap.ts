@@ -79,6 +79,11 @@ async function run(): Promise<AppServices> {
     void queryClient.invalidateQueries({ queryKey: ['analytics'] });
   });
 
+  services.watchSync.subscribeCheckins(() => {
+    void queryClient.invalidateQueries({ queryKey: ['analytics'] });
+    void queryClient.invalidateQueries({ queryKey: ['history'] });
+  });
+
   services.interventions.subscribe((sessionId, events) => {
     useSessionStore.getState().appendInterventions(sessionId, events);
   });
@@ -86,6 +91,10 @@ async function run(): Promise<AppServices> {
   await useAppStore.getState().hydrate();
   await useSessionStore.getState().refresh();
   services.watchSync.start();
+  // Goals, units and emergency country shown on the watch follow the phone's settings.
+  useAppStore.subscribe((s, prev) => {
+    if (s.goals !== prev.goals || s.preferences !== prev.preferences) void services.watchSync.pushContext();
+  });
   if (services.sync) {
     const trySync = async () => {
       if (!useAppStore.getState().preferences.cloudSyncEnabled || !(await services.api?.isSignedIn())) return;
@@ -115,7 +124,10 @@ async function run(): Promise<AppServices> {
   };
   syncHealth();
   AppState.addEventListener('change', (state) => {
-    if (state === 'active') syncHealth();
+    if (state !== 'active') return;
+    syncHealth();
+    // Refreshes the watch's weekly totals and check-in prompt (e.g. after midnight or a new week).
+    void services.watchSync.pushContext();
   });
   return services;
 }

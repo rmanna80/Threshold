@@ -114,7 +114,12 @@ export async function createServices(params: CreateServicesParams): Promise<AppS
     deviceId,
     () => params.getPreferences() ?? defaultPreferences(params.clock.now(), null),
     () => params.getGoals() ?? defaultGoals(params.clock.now()),
-    { automaticDetectionAllowed: params.automaticDetectionAllowed ?? false, getResearchPrefs: () => research.watchPrefs() },
+    {
+      automaticDetectionAllowed: params.automaticDetectionAllowed ?? false,
+      getResearchPrefs: () => research.watchPrefs(),
+      outbox,
+      onCheckinSaved: (sessionId) => reminders.onCheckinSaved(sessionId),
+    },
   );
   research.subscribe(() => void watchSync.pushContext());
   const recovery = new RecoveryPredictionService(repos, params.clock, {
