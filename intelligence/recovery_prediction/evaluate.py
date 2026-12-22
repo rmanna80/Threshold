@@ -227,7 +227,7 @@ def missing_data(full: RecoveryDataset, labelled: RecoveryDataset, oof: NDArray[
     y = labelled.binary
     by_quality = {}
     for q in ("high", "medium", "low"):
-        m = np.asarray([iq == q for iq in labelled.input_quality])
+        m = np.asarray([iq == q for iq in labelled.input_quality], dtype=np.bool_)
         if m.sum() >= 5:
             by_quality[q] = {"n": int(m.sum()), "brier": binary_brier(y[m], oof[m]), "brier_skill": brier_skill_score(y[m], oof[m], ref[m])}
     outcome_by_availability = {}
